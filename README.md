@@ -1,2 +1,30 @@
-# fila-clara
-Painel web responsivo de senhas de atendimento com dados simulados e histórico local.
+# Fila Clara
+
+Painel de atendimento para demonstrar uma fila por ordem de chegada, sem servidor e sem dados pessoais. Projeto independente de portfólio em HTML, CSS e JavaScript.
+
+## Teste em 30 segundos
+
+1. Abra `index.html` em um navegador recente. Não precisa instalar dependências.
+2. Clique em **Chamar próxima**. A02 fica em atendimento no Guichê 01.
+3. Conclua A02, filtre por **Concluídas** e confira a lista.
+4. Emita uma nova senha escolhendo um serviço. Volte para **Todas** e recarregue a página para verificar a persistência.
+
+O navegador pode desativar o armazenamento para arquivos locais. Se isso acontecer, rode `python3 -m http.server 8000` na pasta do projeto e abra `http://localhost:8000`.
+
+## Decisões de implementação
+
+- Uma senha só segue o fluxo **aguardando → em atendimento → concluída**.
+- O botão de chamada fica desativado enquanto houver atendimento ativo. A próxima senha é a mais antiga ainda na fila.
+- As métricas e a lista são derivadas do mesmo estado. O filtro muda a visualização, não a fila.
+- O armazenamento usa `localStorage`; os dados são validados ao carregar. Se o armazenamento falhar, o painel segue em memória e avisa o operador.
+- A interface usa rótulos, estados em texto, foco de teclado e mensagens de confirmação anunciadas por leitores de tela.
+
+## Como apresentar numa entrevista
+
+> É um painel para simular o atendimento de um guichê. Separei as regras da fila da visualização, de modo que a mesma mudança de estado atualiza contadores, cartões e histórico. Mantive a demo local para eliminar custo e instalação.
+
+Este MVP é para uma única sessão do navegador. Não inclui login, sincronização entre guichês, servidor, emissão em papel nem dados reais.
+
+## Verificação
+
+`node test.cjs` executa o JavaScript da página contra um DOM mínimo em memória, sem dependências: verifica transições da fila, foco, filtros, emissão, persistência e falhas de armazenamento. Para validar a aparência e a navegação em um navegador, use o roteiro manual acima.
