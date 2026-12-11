@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Demonstração de painel de filas com senhas fictícias.">
+  <title>Fila Clara · Painel de atendimento</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#principal">Ir para o conteúdo</a>
+  <header class="top"><div class="wrap top-inner"><span class="brand"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M8 10h16M8 16h11M8 22h7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Fila Clara</span><span class="badge"><span></span> Ambiente de demonstração</span></div></header>
+  <main id="principal" class="wrap">
+    <section class="hero" aria-labelledby="titulo">
+      <div><p class="eyebrow">CENTRAL DE ATENDIMENTO / DEMO</p><h1 id="titulo">Painel de atendimento</h1><p>Emita senhas e avance os atendimentos sem perder a ordem da fila.</p></div>
+      <svg aria-hidden="true" class="hero-art" viewBox="0 0 250 135" fill="none">
+        <path d="M6 92h64l20-21h37l22-23h33M35 111h59l22-23h53l25-26h50" stroke="#71cdb8" stroke-opacity=".5" stroke-width="1"/>
+        <rect x="113" y="18" width="112" height="67" rx="12" fill="#164642" stroke="#87cbb9" transform="rotate(13 113 18)"/>
+        <rect x="92" y="32" width="112" height="66" rx="12" fill="#def8e9" transform="rotate(-10 92 32)"/>
+        <path d="M115 53l55-10m-51 22 41-7m-39 20 26-5" stroke="#255d51" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="74" cy="94" r="3" fill="#9fe7cf"/><circle cx="214" cy="96" r="3" fill="#9fe7cf"/>
+      </svg>
+    </section>
+    <dl class="metrics" aria-label="Resumo da fila">
+      <div><dt>Aguardando</dt><dd id="n-wait">0</dd></div>
+      <div><dt>Em atendimento</dt><dd id="n-active">0</dd></div>
+      <div><dt>Concluídas</dt><dd id="n-done">0</dd></div>
+    </dl>
+    <div class="layout">
+      <section class="card queue" aria-labelledby="fila-titulo">
+        <div class="queue-head"><div><p class="eyebrow">VISÃO GERAL</p><h2 id="fila-titulo">Senhas</h2></div>
+        <label for="filter">Mostrar <select id="filter"><option value="all">Todas</option><option value="waiting">Aguardando</option><option value="active">Em atendimento</option><option value="done">Concluídas</option></select></label></div>
+        <ul id="tickets" aria-label="Senhas da fila"></ul>
+        <p id="empty" hidden>Nenhuma senha nesta categoria.</p>
+      </section>
+      <aside class="card desk" aria-labelledby="acoes">
+        <p class="eyebrow">GUICHÊ 01</p><h2 id="acoes">Operar fila</h2>
+        <div class="current"><span>Senha chamada</span><strong id="current">—</strong></div>
+        <button id="next">Chamar próxima</button>
+        <button id="finish" class="outline">Concluir atendimento</button>
+        <form id="issue"><label for="service">Serviço para nova senha</label><select id="service"><option>Cadastro</option><option>Informações</option><option>Documentos</option></select><button class="outline" type="submit">Emitir senha</button></form>
+      </aside>
+    </div>
+    <p id="feedback" role="status" aria-live="polite"></p>
+    <footer>Fila Clara · senhas fictícias. O histórico fica neste navegador quando o armazenamento local está disponível.</footer>
+  </main>
+</body>
+</html>
