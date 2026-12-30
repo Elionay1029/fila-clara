@@ -66,3 +66,36 @@ assert.match(storageDisabled.feedback.textContent,/armazenamento local está ind
 const corrupted = open(new Map([['fila-clara-v1', '{"invalid":true}']])).ids;
 assert.equal(corrupted['n-wait'].textContent,3);
 console.log('OK: fila FIFO, atendimento único, foco, filtro, emissão, persistência e tratamento de armazenamento inválido/indisponível.');
+
+// Dados persistidos podem estar fora de ordem: chamar sempre a menor senha aguardando.
+const savedQueue = new Map([['fila-clara-v1', JSON.stringify([
+  {id: 9, service: 'Cadastro', state: 'waiting'},
+  {id: 4, service: 'Documentos', state: 'waiting'},
+  {id: 2, service: 'Informações', state: 'done'}
+])]]);
+const unsorted = open(savedQueue).ids;
+assert.deepEqual(unsorted.tickets.children.map(li => li.children[0].textContent), ['A02','A04','A09']);
+unsorted.next.click();
+assert.equal(unsorted.current.textContent, 'A04');
+const withActive = open(savedQueue).ids;
+assert.equal(withActive.current.textContent, 'A04');
+assert.equal(withActive.next.disabled, true);
+withActive.finish.click();
+withActive.next.click();
+assert.equal(withActive.current.textContent, 'A09');
+
+// Um estado não textual com representação coercível não é um estado válido.
+// O retorno à fila fictícia evita contadores e ações inconsistentes.
+for (const bad of [
+  [{id: 12, service: 'Cadastro', state: ['waiting']}],
+  [{id: 12, service: 'Cadastro', state: 'waiting'}, {id: 12, service: 'Cadastro', state: 'done'}],
+  [{id: 12, service: 'Cadastro', state: 'active'}, {id: 13, service: 'Cadastro', state: 'active'}]
+]) {
+  const recovered = open(new Map([['fila-clara-v1', JSON.stringify(bad)]])).ids;
+  assert.deepEqual(recovered.tickets.children.map(li => li.children[0].textContent), ['A01','A02','A03','A04']);
+  assert.equal(recovered['n-wait'].textContent, 3);
+  assert.equal(recovered['n-active'].textContent, 0);
+  recovered.next.click();
+  assert.equal(recovered.current.textContent, 'A02');
+}
+console.log('OK: restauração FIFO, atendimento ativo após recarregar e rejeição de estados inválidos.');
