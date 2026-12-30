@@ -2,6 +2,12 @@
 
 Painel de atendimento para demonstrar uma fila por ordem de chegada, sem servidor e sem dados pessoais. Projeto independente de portfólio em HTML, CSS e JavaScript.
 
+## Prévia da demonstração
+
+![Prévia ilustrada do painel Fila Clara: senha A02 em atendimento, duas aguardando e uma concluída.](docs/demo-fila.svg)
+
+Prévia ilustrada baseada nas cores, nos componentes e nos registros fictícios da interface após chamar a primeira senha. Não é uma captura do navegador.
+
 ## Teste em 30 segundos
 
 1. Abra `index.html` em um navegador recente. Não precisa instalar dependências.
@@ -27,4 +33,4 @@ Este MVP é para uma única sessão do navegador. Não inclui login, sincroniza�
 
 ## Verificação
 
-`node test.cjs` executa o JavaScript da página contra um DOM mínimo em memória, sem dependências: verifica transições da fila, foco, filtros, emissão, persistência e falhas de armazenamento. Para validar a aparência e a navegação em um navegador, use o roteiro manual acima.
+`node test.cjs` executa o JavaScript da página contra um DOM mínimo em memória, sem dependências: verifica transições da fila, foco, filtros, emissão, persistência e falhas de armazenamento. Também verifica a restauração da ordem FIFO, o atendimento ativo após recarregar e a rejeição de estados persistidos malformados (inclusive valores não textuais, IDs duplicados ou dois atendimentos simultâneos). Para validar a aparência e a navegação em um navegador, use o roteiro manual acima.

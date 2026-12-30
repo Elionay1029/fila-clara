@@ -15,7 +15,7 @@ const serial = id => 'A' + String(id).padStart(2,'0');
 function validState(value) {
   if (!Array.isArray(value) || value.length > 10000) return false;
   const validItems = value.every(t => t && Number.isSafeInteger(t.id) && t.id > 0 &&
-    SERVICES.includes(t.service) && Object.hasOwn(LABELS,t.state));
+    SERVICES.includes(t.service) && typeof t.state === 'string' && Object.hasOwn(LABELS,t.state));
   return validItems && new Set(value.map(t => t.id)).size === value.length &&
     value.filter(t => t.state === 'active').length <= 1;
 }
