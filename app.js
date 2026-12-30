@@ -20,9 +20,14 @@ function validState(value) {
     value.filter(t => t.state === 'active').length <= 1;
 }
 
+let lastStored; // Raw snapshot last read or successfully written.
+let storageReadable = false;
+
 function load() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    lastStored = localStorage.getItem(STORAGE_KEY);
+    storageReadable = true;
+    const saved = JSON.parse(lastStored);
     if (validState(saved)) return saved.sort((a,b) => a.id-b.id);
   } catch {
     // Some browsers disable storage or may have an incompatible old value.
@@ -32,9 +37,43 @@ function load() {
 
 let tickets = load();
 
+// Best-effort check for changes already saved by another tab. This is not
+// an atomic cross-tab transaction: the demo is still for a single operator.
+function canChangeQueue() {
+  let current;
+  try {
+    current = localStorage.getItem(STORAGE_KEY);
+    storageReadable = true;
+  } catch {
+    storageReadable = false;
+    return true; // Continue in memory, but do not write an unverified snapshot.
+  }
+  if (current === lastStored || (lastStored === undefined && current === null)) {
+    lastStored = current;
+    return true;
+  }
+  try {
+    const saved = JSON.parse(current);
+    if (validState(saved)) {
+      tickets = saved.sort((a,b) => a.id-b.id);
+      lastStored = current;
+      render();
+      byId('feedback').textContent = 'A fila mudou em outra aba. Atualizei a lista; confira e repita a ação.';
+      return false;
+    }
+  } catch {
+    // Do not overwrite storage changed to an invalid value by another tab.
+  }
+  byId('feedback').textContent = 'O armazenamento da fila mudou ou foi removido. Recarregue antes de continuar.';
+  return false;
+}
+
 function flash(text) {
   try {
-    localStorage.setItem(STORAGE_KEY,JSON.stringify(tickets));
+    if (!storageReadable) throw new Error('Storage unreadable');
+    const snapshot = JSON.stringify(tickets);
+    localStorage.setItem(STORAGE_KEY,snapshot);
+    lastStored = snapshot;
     byId('feedback').textContent = text;
   } catch {
     byId('feedback').textContent = text + ' O armazenamento local está indisponível nesta sessão.';
@@ -77,7 +116,7 @@ byId('filter').addEventListener('change',render);
 byId('issue').addEventListener('submit', event => {
   event.preventDefault();
   const service = byId('service').value;
-  if (!SERVICES.includes(service)) return;
+  if (!SERVICES.includes(service) || !canChangeQueue()) return;
   const nextId = (tickets.at(-1)?.id ?? 0) + 1;
   if (!Number.isSafeInteger(nextId) || tickets.length >= 10000) {
     byId('feedback').textContent = 'Limite de senhas desta demonstração atingido.';
@@ -88,6 +127,7 @@ byId('issue').addEventListener('submit', event => {
   flash('Senha '+serial(nextId)+' emitida.');
 });
 byId('next').addEventListener('click', () => {
+  if (!canChangeQueue()) return;
   if (tickets.some(t => t.state === 'active')) return;
   const first = tickets.find(t => t.state === 'waiting');
   if (!first) return;
@@ -97,6 +137,7 @@ byId('next').addEventListener('click', () => {
   flash('Senha '+serial(first.id)+' chamada.');
 });
 byId('finish').addEventListener('click', () => {
+  if (!canChangeQueue()) return;
   const active = tickets.find(t => t.state === 'active');
   if (!active) return;
   active.state = 'done';

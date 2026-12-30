@@ -24,13 +24,14 @@ O navegador pode desativar o armazenamento para arquivos locais. Se isso acontec
 - As métricas e a lista são derivadas do mesmo estado. O filtro muda a visualização, não a fila.
 - O armazenamento usa `localStorage`; os dados são validados ao carregar. Se o armazenamento falhar, o painel segue em memória e avisa o operador.
 - A interface usa rótulos, estados em texto, foco de teclado e mensagens de confirmação anunciadas por leitores de tela.
+- Antes de emitir, chamar ou concluir uma senha, o painel verifica se houve mudança no armazenamento desde a última leitura. Se outra aba já salvou uma fila válida, o painel a atualiza e cancela a ação antiga; o operador deve conferi-la e repetir. Se a alteração for inválida ou o armazenamento tiver sido removido, pede recarga e não sobrescreve o conteúdo.
 
 ## Como apresentar numa entrevista
 
 > É um painel para simular o atendimento de um guichê. Separei as regras da fila da visualização, de modo que a mesma mudança de estado atualiza contadores, cartões e histórico. Mantive a demo local para eliminar custo e instalação.
 
-Este MVP é para uma única sessão do navegador. Não inclui login, sincronização entre guichês, servidor, emissão em papel nem dados reais.
+Este MVP é para um único operador no navegador. A detecção de alterações entre abas reduz sobrescritas sequenciais, mas não garante operações atômicas em abas simultâneas. Não inclui login, sincronização entre guichês, servidor, emissão em papel nem dados reais.
 
 ## Verificação
 
-`node test.cjs` executa o JavaScript da página contra um DOM mínimo em memória, sem dependências: verifica transições da fila, foco, filtros, emissão, persistência e falhas de armazenamento. Também verifica a restauração da ordem FIFO, o atendimento ativo após recarregar e a rejeição de estados persistidos malformados (inclusive valores não textuais, IDs duplicados ou dois atendimentos simultâneos). Para validar a aparência e a navegação em um navegador, use o roteiro manual acima.
+`node test.cjs` executa o JavaScript da página contra um DOM mínimo em memória, sem dependências: verifica transições da fila, foco, filtros, emissão, persistência e falhas de armazenamento. Também verifica a restauração da ordem FIFO, o atendimento ativo após recarregar e a rejeição de estados persistidos malformados (inclusive valores não textuais, IDs duplicados ou dois atendimentos simultâneos), além de preservar alterações já gravadas por outra aba. Para validar a aparência e a navegação em um navegador, use o roteiro manual acima.
