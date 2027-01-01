@@ -21,6 +21,7 @@ function open(storage = new Map(), allowStorage = true, allowWrite = allowStorag
   }
   const ids = Object.fromEntries([...html.matchAll(/ id="([^"]+)"/g)].map(m => [m[1],new Element()]));
   ids.filter.value = 'all';
+  ids['filter-service'].value = 'all';
   ids.service.value = 'Cadastro';
   vm.runInNewContext(source, {
     document: {getElementById(id){return ids[id];},createElement(){return new Element();}},
@@ -162,3 +163,26 @@ assert.equal(protectedMemory.get('fila-clara-v1'), protectedSnapshot);
 assert.match(unreadable.feedback.textContent, /armazenamento local está indisponível/);
 assert.equal(unreadable['n-wait'].textContent, 4);
 console.log('OK: não sobrescreve armazenamento que não pôde ler.');
+
+// Combined filters affect visibility only, preserving global counts and FIFO.
+const filtered = open().ids;
+assert.ok(filtered['filter-service'], 'service filter exists');
+filtered['filter-service'].value = 'Documentos';
+filtered['filter-service'].fire('change');
+assert.deepEqual(filtered.tickets.children.map(li => li.children[0].textContent), ['A03']);
+assert.equal(filtered['n-wait'].textContent, 3);
+assert.equal(filtered['n-done'].textContent, 1);
+filtered.filter.value = 'done';
+filtered.filter.fire('change');
+assert.equal(filtered.tickets.children.length, 0);
+assert.equal(filtered.empty.hidden, false);
+filtered.next.click();
+assert.equal(filtered.current.textContent, 'A02', 'filter must not change FIFO');
+assert.equal(filtered['n-active'].textContent, 1);
+filtered.filter.value = 'all';
+filtered.filter.fire('change');
+assert.equal(filtered.empty.hidden, true);
+filtered['filter-service'].value = 'all';
+filtered['filter-service'].fire('change');
+assert.equal(filtered.tickets.children.length, 4);
+console.log('OK: filtros combinados, métricas globais e FIFO preservados.');

@@ -82,7 +82,9 @@ function flash(text) {
 
 function render() {
   const status = byId('filter').value;
-  const shown = tickets.filter(t => status === 'all' || t.state === status);
+  const service = byId('filter-service').value;
+  const shown = tickets.filter(t => (status === 'all' || t.state === status) &&
+    (service === 'all' || t.service === service));
   const list = byId('tickets');
   list.replaceChildren();
   for (const ticket of shown) {
@@ -113,6 +115,7 @@ function render() {
 }
 
 byId('filter').addEventListener('change',render);
+byId('filter-service').addEventListener('change',render);
 byId('issue').addEventListener('submit', event => {
   event.preventDefault();
   const service = byId('service').value;

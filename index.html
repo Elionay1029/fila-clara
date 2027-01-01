@@ -30,9 +30,9 @@
     <div class="layout">
       <section class="card queue" aria-labelledby="fila-titulo">
         <div class="queue-head"><div><p class="eyebrow">VISÃO GERAL</p><h2 id="fila-titulo">Senhas</h2></div>
-        <label for="filter">Mostrar <select id="filter"><option value="all">Todas</option><option value="waiting">Aguardando</option><option value="active">Em atendimento</option><option value="done">Concluídas</option></select></label></div>
+        <div class="queue-filters"><label for="filter">Situação <select id="filter"><option value="all">Todas</option><option value="waiting">Aguardando</option><option value="active">Em atendimento</option><option value="done">Concluídas</option></select></label><label for="filter-service">Serviço <select id="filter-service"><option value="all">Todos</option><option>Cadastro</option><option>Informações</option><option>Documentos</option></select></label></div></div>
         <ul id="tickets" aria-label="Senhas da fila"></ul>
-        <p id="empty" hidden>Nenhuma senha nesta categoria.</p>
+        <p id="empty" hidden>Nenhuma senha corresponde aos filtros.</p>
       </section>
       <aside class="card desk" aria-labelledby="acoes">
         <p class="eyebrow">GUICHÊ 01</p><h2 id="acoes">Operar fila</h2>
